@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>SIRIUS</title>
 <style>
   :root {
@@ -1079,6 +1079,81 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
 #tpEditBar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 96; display: flex; gap: 10px; align-items: center; background: rgba(31, 35, 53, .96); border: 2px solid #e0af68; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #fff; max-width: 96vw; flex-wrap: wrap; justify-content: center; }
 #tpEditBar button { background: transparent; border: 1px solid rgba(154, 165, 206, .6); color: #cfd6f5; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
 #tpEditBar button.pri { background: #e0af68; color: #1a1a1a; border-color: #e0af68; }
+/* 1 VS 1 設定ダイアログ */
+#vsDlg { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(8, 9, 16, .78); }
+#vsDlg .vd-card { width: min(94vw, 520px); padding: 22px 20px; border-radius: 12px; background: #1f2335; border: 1px solid rgba(154, 165, 206, .4); text-align: center; color: #dfe6ff; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.vd-row { display: flex; flex-direction: column; gap: 8px; align-items: stretch; margin: 10px 0; padding: 10px; border-radius: 10px; border: 1px solid transparent; }
+.vd-row.cur { border-color: rgba(122, 162, 247, .6); background: rgba(122, 162, 247, .07); }
+.vd-label { font-size: 11px; letter-spacing: 3px; font-weight: 800; color: #9aa5ce; text-align: left; }
+.vd-ctl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.vd-opt { flex: 1 1 auto; min-width: 70px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.05); border: 2px solid rgba(154,165,206,.35); color: #dfe6ff; font: 800 13px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.vd-opt.on { border-color: #7aa2f7; background: rgba(122,162,247,.22); box-shadow: 0 0 0 1px #7aa2f7 inset; }
+.vd-step { width: 42px; height: 38px; border-radius: 8px; background: rgba(255,255,255,.07); border: 1px solid rgba(154,165,206,.5); color: #fff; font-size: 14px; cursor: pointer; }
+.vd-val { min-width: 90px; font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #e0af68; }
+.vd-pad { margin: 6px 0 2px; padding: 9px 10px; border-radius: 8px; font-size: 12px; line-height: 1.6; background: rgba(255, 90, 90, .12); border: 1px solid rgba(255, 90, 90, .5); color: #ffb3b3; }
+.vd-pad.ok { background: rgba(80, 220, 140, .1); border-color: rgba(80, 220, 140, .55); color: #b5f2cf; }
+
+/* ===== 機種ごとのUI調整 ===== */
+html, body { -webkit-tap-highlight-color: transparent; }
+body { height: 100vh; height: var(--vh, 100dvh); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+.stage { transform: translateY(var(--sy, 0px)) scale(var(--fit, 0.9)) !important; }
+body.dev-touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; overscroll-behavior: none; }
+body.dev-touch input, body.dev-touch textarea { -webkit-user-select: text; user-select: text; }
+body.dev-touch .menu-hint { display: none; }
+body.dev-touch .menu-item, body.dev-touch .set-tab, body.dev-touch .mini-btn, body.dev-touch .btn-s26 { min-height: 44px; }
+body.dev-touch .tp-left, body.dev-touch .tp-right { bottom: calc(22px + env(safe-area-inset-bottom)); }
+body.dev-touch .tp-left { left: calc(18px + env(safe-area-inset-left)); }
+body.dev-touch .tp-right { right: calc(18px + env(safe-area-inset-right)); }
+body.dev-touch .tp-pause { right: calc(14px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
+body.dev-touch .tp-ctx { left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+/* PC（広い画面） */
+body.dev-pc .menu-wrap { max-width: 1280px; }
+@media (min-width: 1700px) { body.dev-pc .settings-card { width: min(1100px, 80vw); height: min(780px, 88vh); } }
+/* タブレット */
+body.dev-tablet .menu-item { font-size: 24px; padding: 16px 26px; }
+body.dev-tablet .settings-card { width: min(980px, 96vw); height: min(760px, 94vh); }
+body.dev-tablet .set-row { padding: 16px 4px; }
+/* スマホ・狭い画面 */
+body.dev-phone #menuScreen, body.dev-narrow #menuScreen { padding: 2vh 4vw; overflow-y: auto; align-items: flex-start; }
+body.dev-phone .menu-wrap, body.dev-narrow .menu-wrap { grid-template-columns: 1fr; gap: 14px; margin-top: 0; }
+body.dev-phone .logo, body.dev-narrow .logo { font-size: clamp(38px, 13vw, 68px); }
+body.dev-phone .logo-sub, body.dev-narrow .logo-sub { letter-spacing: .45em; margin-top: 4px; }
+body.dev-phone .menu-list, body.dev-narrow .menu-list { margin-top: 14px; gap: 8px; }
+body.dev-phone .menu-item, body.dev-narrow .menu-item { font-size: 17px; padding: 10px 16px; letter-spacing: 2px; }
+body.dev-phone .menu-info, body.dev-narrow .menu-info { display: none; }
+body.dev-phone.dev-short .menu-wrap, body.dev-short.dev-phone .menu-wrap { grid-template-columns: 1fr 1fr; }
+body.dev-phone .settings-card, body.dev-narrow .settings-card { width: 100vw; height: 100%; border-radius: 0; border-width: 0; }
+body.dev-phone .set-head, body.dev-narrow .set-head { flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+body.dev-phone .set-title, body.dev-narrow .set-title { font-size: 18px; letter-spacing: 3px; padding-bottom: 6px; }
+body.dev-phone .set-tabs, body.dev-narrow .set-tabs { width: 100%; margin-left: 0; overflow-x: auto; flex-wrap: nowrap; }
+body.dev-phone .set-tab, body.dev-narrow .set-tab { padding: 8px 10px; font-size: 12px; letter-spacing: 1px; flex: none; white-space: nowrap; }
+body.dev-phone .set-body, body.dev-narrow .set-body { padding: 4px 12px; }
+body.dev-phone .set-row, body.dev-narrow .set-row { flex-wrap: wrap; gap: 6px; padding: 10px 2px; }
+body.dev-phone .set-label, body.dev-narrow .set-label { flex: 1 1 100%; font-size: 14px; }
+body.dev-phone #vsDlg .vd-card, body.dev-narrow #vsDlg .vd-card { padding: 14px 10px; }
+body.dev-phone.orient-l .vd-row { margin: 4px 0; padding: 6px; }
+body.dev-phone.dev-short .menu-wrap { grid-template-columns: 1fr; }
+body.dev-phone.dev-short .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 8px; }
+body.dev-phone.dev-short .menu-item { font-size: 15px; padding: 7px 12px; }
+body.dev-phone.dev-short .logo { font-size: 40px; }
+body.dev-phone.dev-short .logo-sub { display: none; }
+/* 2P: 両者同サイズ */
+body.vs2p .stage { align-items: flex-end; }
+.board-outer.s26-rig.cpu-frame { background: var(--s26-red); box-shadow: 0 0 24px var(--s26-red-glow), 0 0 45px rgba(255, 42, 95, 0.25); }
+body.vs2p .ai-section .cpu-box { display: none; }
+body.vs2p #controlsList { display: none; }
+/* 先取数・メニュー右パネル・Ready?/Go! */
+#countdown.ready { font-size: 58px; letter-spacing: 2px; animation-duration: 1.1s; }
+#countdown.show { animation-duration: 1.1s; }
+#countdown.go { animation-duration: .8s; }
+.vs-steps { margin-top: auto; display: grid; gap: 10px; }
+.vs-steps .cpu-step { margin-top: 0; }
+.vs-steps .step-val { min-width: 56px; text-align: center; }
+.step-btn.vs-opt { width: auto; padding: 0 16px; font-weight: 900; font-size: 13px; letter-spacing: 1px; }
+.step-btn.vs-opt.on { background: rgba(122, 162, 247, .45); border-color: #7aa2f7; color: #fff; }
+#vsDlg .vd-num { width: 96px; padding: 8px 6px; text-align: center; font: 900 24px/1 inherit; font-family: inherit; color: #e0af68; background: rgba(0,0,0,.35); border: 2px solid rgba(154,165,206,.5); border-radius: 8px; -moz-appearance: textfield; }
+#vsDlg .vd-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#vsDlg .vd-unit { font-size: 14px; font-weight: 800; color: #cfd8ff; min-width: 64px; text-align: left; }
 
 </style>
 </head>
@@ -1286,7 +1361,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     </div>
     <div class="menu-info" id="menuInfo"></div>
   </div>
-  <div class="menu-hint"><kbd>↑</kbd><kbd>↓</kbd> 選択 　<kbd>Enter</kbd> 決定 　<kbd>←</kbd><kbd>→</kbd> CPUレベル</div>
+  <div class="menu-hint"><kbd>↑</kbd><kbd>↓</kbd> 選択 　<kbd>Enter</kbd> 決定</div>
 </div>
 
 <!-- ===== 設定画面 ===== -->
@@ -1720,7 +1795,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
   const COLS = 10;
   const ROWS = 20;
   const BLOCK_SIZE = 30;
-  const CPU_BLOCK_SIZE = 21;
+  let CPU_BLOCK_SIZE = 21;
   const PREVIEW_SIZE = 22;
 
   const SHAPES = {
@@ -2372,7 +2447,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       return;
     }
     cpu.canHold = true; cpu.lastRot = false;
-    cpu.targetPlan = cpuDecide(cpu.board, cpu.currentPiece, cpu.nextQueue, cpu.hold, true, cpuLevel);
+    cpu.targetPlan = vs2pOn() ? (p2Reset(), null) : cpuDecide(cpu.board, cpu.currentPiece, cpu.nextQueue, cpu.hold, true, cpuLevel);
   }
 
   function evaluateBoardState(grid) {
@@ -2473,6 +2548,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       g.timer = Math.max(0, g.timer - deltaTime);
     }
 
+    if (vs2pOn()) { p2Update(deltaTime); return; }
     const moveInterval = cpuParams(cpuLevel).moveMs;
     cpu.moveTimer += deltaTime;
     if (cpu.moveTimer >= moveInterval) {
@@ -2520,6 +2596,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       const isAllClear = cpu.board.every(row => row.every(cell => cell === null));
       cpu.combo++;
       cpu.lines += cleared;
+      if (vs2pOn()) { if (isAllClear) audio.allClear(); else audio.lineClear(cleared, cpuTs, cpu.combo); }
 
       const isDifficult = (cleared === 4 || cpuTs);
       const wasB2B = isDifficult && cpu.backToBack;
@@ -2539,6 +2616,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       if (atk > 0) {
         playerGarbageQueue.push({ lines: atk, timer: 1800 });
         audio.garbageWarn();
+        if (vs2pOn()) audio.attackSend();
         showCpuBanner(cpuClearName(cleared, cpuTs), `ATK +${atk}`);
       } else if (cleared === 4) {
         showCpuBanner('QUAD!', 'OFFSET');
@@ -2554,6 +2632,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
         }
         if (riseLines > 0) {
           shakeEl(cpuBoardFrame, -4, 80);
+          if (vs2pOn()) audio.garbageRise();
           const toppedOut = applyGarbageToBoard(cpu.board, Math.min(riseLines, 12));
           updateGarbageUI();
           if (toppedOut) { endMatch(true); return; }
@@ -2795,6 +2874,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
   function drawCpuBoard() {
     if (!isVsMode) return;
     cpuCtx.clearRect(0, 0, cpuCanvas.width, cpuCanvas.height);
+    if (vs2pOn()) vs2pDrawSide();
 
     cpuCtx.strokeStyle = 'rgba(255, 42, 95, 0.09)';
     cpuCtx.lineWidth = 1;
@@ -2813,6 +2893,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       }
     }
 
+    if (vs2pOn()) vs2pGhost();
     if (cpu.currentPiece) {
       for (let r = 0; r < cpu.currentPiece.matrix.length; r++) {
         for (let c = 0; c < cpu.currentPiece.matrix[r].length; c++) {
@@ -2947,7 +3028,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     das: 130, arr: 30, sdf: 35,
     ghost: true, nextCount: 6, autoPause: true,
     bgQuality: 'high', grid: true, guide: true, shake: true, particles: true,
-    cpuLevel: 5, playerName: 'PLAYER', pad: true, dasReset: true, padSwapAB: false, padStick: 55, padSwapXY: false, padMap: '', dmRead: true, tablet: false, tabletSize: 'M', tabletSide: 'right', tabletOpacity: '85', tabletCtl: 'stick', tabletLayout: ''
+    cpuLevel: 5, playerName: 'PLAYER', pad: true, dasReset: true, padSwapAB: false, padStick: 55, padSwapXY: false, padMap: '', dmRead: true, tablet: false, tabletSize: 'M', tabletSide: 'right', tabletOpacity: '85', devMode: 'auto', vsOpp: 'cpu', vsFirst: 1, tabletCtl: 'stick', tabletLayout: ''
   };
 
   const settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -3266,6 +3347,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     const tpOn = settings.tablet && !replay.on, tpz = tpOn ? tpSize() : 0;
     const aw = window.innerWidth - (tpOn && tpLandscape() ? (tpz * 2 + 30) * 2 : 0), ah = window.innerHeight - (tpOn && !tpLandscape() ? tpz * 2.6 + 50 : 0);
     const s = Math.max(0.3, Math.min(aw / w, ah / h, 1.3));
+    st.style.setProperty('--sy', (tpOn && !tpLandscape() ? -(tpz * 2.6 + 50) / 2 : 0).toFixed(1) + 'px');
     st.style.setProperty('--fit', s.toFixed(3));
   }
   window.addEventListener('resize', fitStage);
@@ -3318,6 +3400,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     audio.applyVolumes();
     rebuildKeymap();
     renderControlsPanel();
+    devApply();
     tpApply();
     if (currentPiece && scene !== 'menu') { drawBoard(); drawCpuBoard(); drawSideCanvases(); }
     saveSettings();
@@ -3390,8 +3473,10 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     gameMode = mode;
     isVsMode = mode === 'vs';
     cpuLevel = settings.cpuLevel;
+    if (mode === 'vs' && !vsSeries) vsSeriesNew();
     $('modeName').textContent = dailyOn ? 'DAILY 40' : MODE_INFO[mode].name;
-    $('modeSub').textContent = mode === 'vs' ? `VS CPU  LV.${cpuLevel}` : MODE_INFO[mode].sub;
+    $('modeSub').textContent = mode === 'vs' ? vsSubText() : MODE_INFO[mode].sub;
+    if (mode === 'vs') vsTagUpdate(); else vs2pLayout();
     aiSection.classList.toggle('hidden', !isVsMode);
     playerGarbageFill.style.height = '0%';
     setStatLayout();
@@ -3425,6 +3510,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     if (gameMode === 'tutorial') { tutRetry(); return; }
     if (gameMode === 'practice') { pracLoad(); return; }
     if (gameMode === 'online' && !NET.playing) return;
+    if (gameMode === 'vs' && vsSeries && vsSeries.done) { vsSeriesNew(); vsTagUpdate(); }
     audio.init();
     clearTimeout(countdownTimer);
     stopHorizontalMove(); stopSoftDrop();
@@ -3442,13 +3528,13 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
 
   function runCountdown(n) {
     const cd = $('countdown');
-    cd.textContent = n > 0 ? String(n) : 'GO!';
+    cd.textContent = n > 0 ? 'Ready?' : 'Go!';
     cd.className = '';
     void cd.offsetWidth;
-    cd.className = 'show' + (n === 0 ? ' go' : '');
-    audio.countdown(n);
+    cd.className = 'show' + (n === 0 ? ' go' : ' ready');
+    audio.countdown(n > 0 ? 1 : 0);
     if (n > 0) {
-      countdownTimer = setTimeout(() => runCountdown(n - 1), 750);
+      countdownTimer = setTimeout(() => runCountdown(0), 1100);
     } else {
       isCounting = false;
       audio.bgmDuck = 1;
@@ -3495,7 +3581,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       if (await saveCurrentReplay() && el) { el.textContent = 'SAVED ✓'; el.dataset.done = '1'; }
     } };
   }
-  const resultButtons = () => [
+  const resultButtons = () => gameMode === 'vs' ? vsButtons() : [
     { label: 'RETRY', onClick: triggerStartOrRetry },
     ...(recFinal ? [saveButton()] : []),
     { label: 'MENU', sec: true, onClick: goMenu }
@@ -3511,17 +3597,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     let title, sub = '', stats = [], badge = '';
 
     if (gameMode === 'vs') {
-      if (playerWon) {
-        cpu.koCount++;
-        updateGarbageUI();
-        audio.win();
-        records.vsWins = (records.vsWins || 0) + 1; saveRecords();
-        title = 'YOU WIN!!'; sub = 'CPU K.O.!';
-      } else {
-        audio.gameOver();
-        title = 'YOU LOSE...'; sub = 'DEFEATED BY CPU';
-      }
-      stats = [{ k: 'SCORE', v: score.toLocaleString() }, { k: 'LINES', v: lines }, { k: 'TIME', v: fmtTime(elapsedMs) }, { k: 'CPU LEVEL', v: cpuLevel }];
+      ({ title, sub, stats } = vsResult(playerWon));
     } else if (gameMode === 'sprint') {
       audio.gameOver();
       title = 'GAME OVER'; sub = `${lines} / ${SPRINT_LINES} LINES`;
@@ -3538,7 +3614,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
         { k: 'TIME', v: fmtTime(elapsedMs) }, { k: 'PIECES', v: piecesPlaced }
       ];
     }
-    if (gameMode === 'vs') recFinish(playerWon ? 'WIN' : 'LOSE', { lines, score });
+    if (gameMode === 'vs') recFinish(playerWon ? 'WIN' : 'LOSE', { lines, score, opp: settings.vsOpp === 'pad' ? '2P' : 'CPU' });
     else if (gameMode === 'sprint') recFinish('GAME OVER', { lines });
     else if (gameMode === 'marathon') recFinish('GAME OVER', { lines, score, level, pieces: piecesPlaced });
     showOverlay({ title, sub, stats, badge, buttons: resultButtons() });
@@ -3701,8 +3777,8 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       jp: '40ライン最速タイムアタック', desc: '40ラインを消し切るまでのタイムを競います。リトライはRキーですぐ。' },
     { id: 'daily', num: '00', title: 'DAILY 40', sub: 'SAME SEED EVERYDAY',
       jp: '今日のデイリー40ライン', desc: '毎日、全員が同じミノ順で40ライン最速に挑戦。日付が変わると新しい配置になります（記録はこの端末内）。' },
-    { id: 'vs', num: '03', title: '1 VS 1', sub: 'VS CPU',
-      jp: 'CPUと1対1の対戦', desc: 'ライン消しで相手にお邪魔を送って倒そう。中央4列が埋まったら負けです。' },
+    { id: 'vs', num: '03', title: '1 VS 1', sub: 'VS CPU / 2P',
+      jp: 'CPU・2Pと1対1', desc: 'ライン消しで相手にお邪魔を送って倒そう。中央4列が埋まったら負け。決定を押すと、対戦相手（CPU／コントローラー2P）・CPUレベル・先取数（1〜99）を設定できます。' },
     { id: 'online', num: '04', title: 'ONLINE', sub: 'UP TO 4 PLAYERS',
       jp: 'オンライン対戦（最大4人）', desc: 'オープンマッチ（ランク戦・90秒で相手が見つからなければLv.3のCPU1体）と、部屋コードで友達を呼ぶプライベートルーム。1〜3キーで攻撃先を固定できます。' },
     { id: 'profile', num: '05', title: 'PROFILE', sub: 'ACCOUNT · TRANSFER',
@@ -3782,7 +3858,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       <div class="mi-info-title"><small>${m.title}</small>${m.jp}</div>
       <div class="mi-info-desc">${m.desc}</div>
       ${rec ? `<div class="mi-rec">${rec}</div>` : ''}
-      ${m.id === 'vs' ? `<div class="cpu-step"><span class="lbl">CPU LEVEL</span>
+      ${m.id === 'vs' ? `<div class="cpu-step" style="display:none"><span class="lbl">CPU LEVEL</span>
           <button class="step-btn" data-step="-1" tabindex="-1">◀</button><span class="step-val">${settings.cpuLevel >= 11 ? '11 MAX' : settings.cpuLevel}</span>
           <button class="step-btn" data-step="1" tabindex="-1">▶</button></div>` : ''}`;
   }
@@ -3811,6 +3887,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     else if (m.id === 'hub') { setScene('hub'); renderHub(); }
     else if (m.id === 'tutorial') tutOpen();
     else if (m.id === 'replay') goReplays();
+    else if (m.id === 'vs') vsOpen();
     else startGame(m.id);
   }
 
@@ -3911,6 +3988,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
         + rowToggle('dasReset', '設置後の入力リセット', '押しっぱなしの左右・下入力を、次のミノでは長押し待ちからやり直す（勝手なズレ防止）')
         + rowToggle('pad', 'コントローラー', 'ゲームパッドで操作（接続後にボタンを1回押すと認識。十字キー＝移動／A・B＝回転／Y・LB・LT＝ホールド／RT・十字上＝ハードドロップ／START＝ポーズ／BACK＝リトライ）')
         + rowToggle('dmRead', 'DMの既読を通知', 'DMを開いたとき、相手に「既読」と伝えます（オフにすると既読は付きません）')
+        + rowSeg('devMode', '画面タイプ', [{ v: 'auto', t: '自動' }, { v: 'pc', t: 'PC' }, { v: 'tablet', t: 'タブレット' }, { v: 'phone', t: 'スマホ' }], '端末に合わせてメニュー・設定・ゲーム画面の配置を調整します（通常は自動）')
         + rowToggle('tablet', 'タブレットモード', 'ゲーム画面にタップ操作用のボタンを表示（左右・落下・回転・ホールド）')
         + rowSeg('tabletSize', 'ボタンの大きさ', [{ v: 'S', t: 'S' }, { v: 'M', t: 'M' }, { v: 'L', t: 'L' }, { v: 'XL', t: 'XL' }], 'タブレットモードのボタンサイズ')
         + rowSeg('tabletSide', '移動ボタンの位置', [{ v: 'right', t: '標準（左手で移動）' }, { v: 'left', t: '入れ替え（右手で移動）' }], '左利きの人は入れ替え')
@@ -4555,7 +4633,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     });
     const last = rs[rs.length - 1];
     return {
-      id: rs[0].ts + '-S' + Math.floor(Math.random() * 1e6), v: 1, mode: 'online', ts: rs[0].ts, dur: Math.max(1, off - SERIES_GAP),
+      id: rs[0].ts + '-S' + Math.floor(Math.random() * 1e6), v: 1, mode: (extra && extra.mode) || 'online', ts: rs[0].ts, dur: Math.max(1, off - SERIES_GAP),
       result, info: Object.assign({}, last.info, { series: true, rounds, round: null }, extra || {}), boards, frames, ev
     };
   }
@@ -4626,7 +4704,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
       const res = m.result;
       const cls = /WIN|CLEAR|#1$|1ST/.test(res) ? 'win' : 'lose';
       let det = fmtTime(m.dur);
-      if (m.mode === 'vs') det += `　LV.${m.info.cpuLevel}　${m.info.lines ?? ''}L`;
+      if (m.mode === 'vs') det += `　${m.info.opp === '2P' ? '2P' : 'LV.' + m.info.cpuLevel}${m.info.series ? `　${m.info.rounds.length}ラウンド` : `　${m.info.lines ?? ''}L`}`;
       if (m.mode === 'marathon') det += `　${(m.info.score || 0).toLocaleString()}pt　${m.info.lines ?? ''}L　LV.${m.info.level ?? ''}`;
       if (m.mode === 'online') det += `　${(m.info.names || []).join(' / ')}${m.info.series ? `　${m.info.rounds.length}ラウンド` : ''}`;
       return `<div class="rp-row" data-id="${m.id}">
@@ -4681,6 +4759,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     replay.on = true; replay.d = d; replay.t = 0; replay.i = 0; replay.evI = 0; replay.playing = true; replay.speed = 1;
     replay.parsed = new Array(d.boards.length); replay.lastBi = -1;
     gameMode = d.mode; isVsMode = d.mode === 'vs';
+    if (typeof vs2pLayout === 'function') vs2pLayout(false);
     isGameOver = true; isPaused = false; isCounting = false;
     const names = (d.info && d.info.names) || [];
     $('modeName').textContent = 'REPLAY';
@@ -7267,7 +7346,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     return !el.disabled && !el.closest('.hidden');
   }
   function padCtx() {
-    for (const s of ['#tutDlg', '#tutPop', '#vpModal', '#cropModal']) { const e = document.querySelector(s); if (e && padVisible(e)) return 'ui:' + s; }
+    for (const s of ['#vsDlg', '#tutDlg', '#tutPop', '#vpModal', '#cropModal']) { const e = document.querySelector(s); if (e && padVisible(e)) return 'ui:' + s; }
     if (capture) return 'none';
     if (replay.on) return 'replay';
     if (scene === 'game') {
@@ -7347,7 +7426,7 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     if (ctx === 'game') {
       const pm = padMapGet();
       Object.keys(PAD_GAME).forEach(k => {
-        const code = pm[k] ? tpCode(pm[k]) : ''; if (!code) { if (PAD.held[k] && rel(k)) { padKey('keyup', PAD.held[k]); delete PAD.held[k]; } return; }
+        const code = (pm[k] && !(vs2pOn() && k !== 'start' && k !== 'back')) ? tpCode(pm[k]) : ''; if (!code) { if (PAD.held[k] && rel(k)) { padKey('keyup', PAD.held[k]); delete PAD.held[k]; } return; }
         if (edge(k)) { padKey('keydown', code); PAD.held[k] = code; }
         else if (rel(k) && PAD.held[k]) { padKey('keyup', PAD.held[k]); delete PAD.held[k]; }
       });
@@ -7753,6 +7832,315 @@ body.tp-editing .tp-ctx:empty { min-width: 90px; min-height: 40px; }
     if (e.target.closest('[data-tpedit]')) { try { audio.uiOk(); } catch (x) {} tpEditStart(); return; }
     if (e.target.closest('[data-tpreset]')) { tpLayoutReset(); try { audio.uiOk(); } catch (x) {} toast('いまの向きの配置を初期位置に戻しました'); }
   });
+
+  /* =========================================================
+     28. 1 VS 1：対戦相手（CPU / コントローラー2P）と先取勝利数の設定
+     ========================================================= */
+  let vsSeries = null;
+  const vs2pOn = () => gameMode === 'vs' && settings.vsOpp === 'pad' && !replay.on;
+  const vsClampFirst = v => Math.max(1, Math.min(99, Math.round(+v) || 1));
+  let vsAutoTimer = 0;
+  function vsSeriesNew() { clearTimeout(vsAutoTimer); vsSeries = { first: vsClampFirst(settings.vsFirst), p: 0, o: 0, round: 1, done: false, recs: [] }; }
+  function vsAutoNext() {
+    clearTimeout(vsAutoTimer);
+    vsAutoTimer = setTimeout(() => {
+      if (scene !== 'game' || gameMode !== 'vs' || !isGameOver || replay.on || !vsSeries || vsSeries.done) return;
+      vsTagUpdate(); triggerStartOrRetry();
+    }, 2300);
+  }
+  const VS_SAVE_MAX = 3;   // リプレイを保存できるのは3本先取まで
+  async function vsSaveSeries(btn) {
+    const s = vsSeries; if (!s || btn.dataset.done) return;
+    const two = settings.vsOpp === 'pad', sw = s.p >= s.first;
+    const res = `SERIES ${two ? (sw ? '1P' : '2P') + ' WIN' : (sw ? 'WIN' : 'LOSE')} ${s.p}-${s.o}`;
+    if (await saveSeriesReplay(s.recs.slice(), res, { mode: 'vs', opp: two ? '2P' : 'CPU' })) { btn.textContent = 'SAVED ✓'; btn.dataset.done = '1'; }
+  }
+  function vsSubText() {
+    const s = vsSeries, two = settings.vsOpp === 'pad';
+    return (two ? 'VS 2P (PAD)' : `VS CPU  LV.${cpuLevel}`) + (s && s.first > 1 ? `  ${s.p}-${s.o} (${s.first}本先取)` : '');
+  }
+  /* ---- 2P：盤面を1Pと同じ大きさ・同じ構成（HOLD / NEXT / ゴースト / お邪魔ゲージ）にする ---- */
+  function vs2pLayout(force) {
+    const on = force !== undefined ? force : (gameMode === 'vs' && settings.vsOpp === 'pad');
+    const frame = $('cpuBoardFrame'), cv = $('cpuCanvas');
+    document.body.classList.toggle('vs2p', on);
+    const has = !!$('cpuNextCanvas');
+    if (on && !has) {
+      CPU_BLOCK_SIZE = BLOCK_SIZE; cv.width = 300; cv.height = 600;
+      frame.classList.add('s26-rig');
+      const l = document.createElement('div'); l.className = 'rig-left';
+      l.innerHTML = '<div class="rig-title">HOLD</div><div class="rig-panel hold-panel"><canvas id="cpuHoldCanvas" width="112" height="84"></canvas></div><div class="garbage-meter"><div class="garbage-fill" id="cpuGarbageFill"></div></div>';
+      const r = document.createElement('div'); r.className = 'rig-right';
+      r.innerHTML = '<div class="rig-title">NEXT</div><div class="rig-panel next-panel"><canvas id="cpuNextCanvas" width="112" height="528"></canvas></div>';
+      frame.insertBefore(l, frame.firstChild); frame.appendChild(r);
+    } else if (!on && has) {
+      CPU_BLOCK_SIZE = 21; cv.width = 210; cv.height = 420;
+      frame.classList.remove('s26-rig');
+      frame.querySelectorAll('.rig-left,.rig-right').forEach(e => e.remove());
+    }
+    if (typeof fitStage === 'function') fitStage();
+  }
+  function vs2pDrawSide() {
+    const hc = $('cpuHoldCanvas'), nc = $('cpuNextCanvas'); if (!hc || !nc) return;
+    const hx = hc.getContext('2d'), nx = nc.getContext('2d');
+    hx.clearRect(0, 0, hc.width, hc.height);
+    if (cpu.hold) drawPreviewPiece(hx, cpu.hold, hc.width, 0, hc.height, !cpu.canHold);
+    nx.clearRect(0, 0, nc.width, nc.height);
+    (cpu.nextQueue || []).slice(0, settings.nextCount).forEach((t, i) => { const slot = nc.height / 6; drawPreviewPiece(nx, t, nc.width, i * slot, slot, false); });
+    const f = $('cpuGarbageFill');
+    if (f) f.style.height = Math.min(100, ((cpu.garbageQueue || []).reduce((a, g) => a + g.lines, 0) / 20) * 100) + '%';
+  }
+  function vs2pGhost() {
+    const pc = cpu.currentPiece; if (!pc || !settings.ghost) return;
+    let gy = pc.y; while (!collide(cpu.board, pc, 0, gy - pc.y + 1)) gy++;
+    for (let r = 0; r < pc.matrix.length; r++) for (let c = 0; c < pc.matrix[r].length; c++) {
+      if (pc.matrix[r][c] && gy + r >= 0) drawBlock(cpuCtx, pc.x + c, gy + r, CPU_BLOCK_SIZE, pc.type, true);
+    }
+  }
+  function vsTagUpdate() {
+    vs2pLayout();
+    const t = document.querySelector('#aiSection .cpu-tag'), two = settings.vsOpp === 'pad', s = vsSeries;
+    if (t) t.textContent = (two ? '2P (PAD)' : 'CPU') + (s && s.first > 1 ? `  ${s.p} - ${s.o}` : '');
+    if (gameMode === 'vs') $('modeSub').textContent = vsSubText();
+  }
+  function vsButtons() {
+    const s = vsSeries || {};
+    // 各ラウンドの記録をためる（3本先取までのみ。最後にまとめて保存）
+    if (recFinal && s.recs && s.first <= VS_SAVE_MAX && !s.recs.some(r => r.id === recFinal.id)) s.recs.push(recFinal);
+    if (!s.done) {
+      vsAutoNext();
+      return [
+        { label: 'NEXT ▶', onClick: () => { vsTagUpdate(); triggerStartOrRetry(); } },
+        { label: 'MENU', sec: true, onClick: () => { clearTimeout(vsAutoTimer); goMenu(); } }
+      ];
+    }
+    const btns = [{ label: 'REMATCH', onClick: () => { vsSeriesNew(); vsTagUpdate(); triggerStartOrRetry(); } }];
+    if (s.first <= VS_SAVE_MAX && s.recs && s.recs.length) {
+      if (s.recs.length === 1 && recFinal) btns.push(saveButton());
+      else btns.push({ label: 'SAVE SERIES REPLAY', id: 'saveSeries', onClick: () => { const b = document.querySelector('#overlayBtns [data-id=saveSeries]'); if (b) vsSaveSeries(b); } });
+    }
+    btns.push({ label: 'MENU', sec: true, onClick: goMenu });
+    return btns;
+  }
+  function vsResult(playerWon) {
+    const two = settings.vsOpp === 'pad';
+    if (!vsSeries) vsSeriesNew();
+    const s = vsSeries;
+    if (playerWon) { cpu.koCount++; updateGarbageUI(); s.p++; } else s.o++;
+    s.done = s.p >= s.first || s.o >= s.first;
+    const sw = s.p >= s.first, sc = `${s.p} - ${s.o}`;
+    if (playerWon) audio.win(); else audio.gameOver();
+    let title, sub;
+    if (s.done) {
+      if (sw && !two) { records.vsWins = (records.vsWins || 0) + 1; saveRecords(); }
+      title = two ? (sw ? '1P WIN!!' : '2P WIN!!') : (sw ? 'YOU WIN!!' : 'YOU LOSE...');
+      sub = s.first > 1 ? `SET ${sc}  （${s.first}本先取）` : (two ? (sw ? '2P K.O.!' : '1P K.O.!') : (sw ? 'CPU K.O.!' : 'DEFEATED BY CPU'));
+    } else {
+      title = two ? (playerWon ? '1P ROUND WIN' : '2P ROUND WIN') : (playerWon ? 'ROUND WIN' : 'ROUND LOSE');
+      sub = `ROUND ${s.round}  ${sc}  （${s.first}本先取）  ▶ NEXT`;
+      s.round++;
+    }
+    const stats = [{ k: 'SCORE', v: score.toLocaleString() }, { k: 'LINES', v: lines }, { k: 'TIME', v: fmtTime(elapsedMs) }];
+    stats.push(two ? { k: 'OPPONENT', v: '2P (PAD)' } : { k: 'CPU LEVEL', v: cpuLevel });
+    if (s.first > 1) stats.push({ k: 'SET', v: sc });
+    return { title, sub, stats };
+  }
+
+  /* ---- メニュー右パネル（対戦相手・CPUレベル・先取数） ---- */
+  function vsPanelHtml() {
+    const two = settings.vsOpp === 'pad', f = vsClampFirst(settings.vsFirst);
+    return `<div class="vs-steps">
+      <div class="cpu-step"><span class="lbl">対戦相手</span>
+        <button class="step-btn vs-opt ${two ? '' : 'on'}" data-vsopp="cpu" tabindex="-1">CPU</button><button class="step-btn vs-opt ${two ? 'on' : ''}" data-vsopp="pad" tabindex="-1">2P</button></div>
+      ${two ? '' : `<div class="cpu-step"><span class="lbl">CPU LEVEL</span>
+        <button class="step-btn" data-step="-1" tabindex="-1">◀</button><span class="step-val">${settings.cpuLevel >= 11 ? '11 MAX' : settings.cpuLevel}</span><button class="step-btn" data-step="1" tabindex="-1">▶</button></div>`}
+      <div class="cpu-step"><span class="lbl">先取数</span>
+        <button class="step-btn" data-vsf="-1" tabindex="-1">−</button><span class="step-val">${f}</span><button class="step-btn" data-vsf="1" tabindex="-1">＋</button></div>
+    </div>`;
+  }
+  (function () {
+    const mi = $('menuInfo'); let hT = 0, hI = 0;
+    const stop = () => { clearTimeout(hT); clearInterval(hI); };
+    mi.addEventListener('click', e => {
+      const o = e.target.closest('[data-vsopp]');
+      if (o) { settings.vsOpp = o.dataset.vsopp; saveSettings(); audio.uiMove(); renderMenu(); }
+    });
+    mi.addEventListener('pointerdown', e => {
+      const f = e.target.closest('[data-vsf]'); if (!f) return;
+      e.preventDefault(); stop();
+      const d = +f.dataset.vsf, step = () => { const v = vsClampFirst(settings.vsFirst + d); if (v !== settings.vsFirst) { settings.vsFirst = v; audio.uiMove(); renderMenu(); } };
+      step(); hT = setTimeout(() => { hI = setInterval(step, 70); }, 380);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => mi.addEventListener(t, () => { stop(); saveSettings(); }));
+  })();
+
+  /* ---- 設定ダイアログ ---- */
+  const VS_FIRST = [1, 2, 3, 4, 5, 7];
+  function vsOpen() {
+    let el = $('vsDlg'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'vsDlg';
+    let row = 0;
+    const vals = { opp: settings.vsOpp === 'pad' ? 'pad' : 'cpu', lv: settings.cpuLevel, first: vsClampFirst(settings.vsFirst) };
+    const rowsList = () => (vals.opp === 'cpu' ? ['opp', 'lv', 'first'] : ['opp', 'first']);
+    const padOk = () => { try { return (navigator.getGamepads ? [...navigator.getGamepads()] : []).some(g => g && g.connected); } catch (e) { return false; } };
+    const draw = () => {
+      const rows = rowsList(); if (row >= rows.length) row = rows.length - 1;
+      const R = (k, label, inner) => `<div class="vd-row ${rows[row] === k ? 'cur' : ''}" data-row="${k}"><div class="vd-label">${label}</div><div class="vd-ctl">${inner}</div></div>`;
+      const opt = (k, v, t, on) => `<button class="vd-opt ${on ? 'on' : ''}" data-k="${k}" data-v="${v}" tabindex="-1">${t}</button>`;
+      el.innerHTML = `<div class="td-card vd-card">
+        <div class="td-title">1 VS 1</div>
+        <div class="td-sub">対戦相手と、何本先取で勝ちかを決めます。</div>
+        ${R('opp', '対戦相手', opt('opp', 'cpu', 'CPU', vals.opp === 'cpu') + opt('opp', 'pad', '2P（コントローラー）', vals.opp === 'pad'))}
+        ${vals.opp === 'cpu' ? R('lv', 'CPU LEVEL', `<button class="vd-step" data-d="-1" tabindex="-1">◀</button><span class="vd-val">${vals.lv >= 11 ? '11 MAX' : vals.lv}</span><button class="vd-step" data-d="1" tabindex="-1">▶</button>`) : ''}
+        ${R('first', '勝利数（先取）', `<button class="vd-step" data-fd="-1" tabindex="-1">−</button><input id="vdFirst" class="vd-num" type="number" min="1" max="99" value="${vals.first}" inputmode="numeric"><span class="vd-unit">${vals.first === 1 ? '本勝負' : '本先取'}</span><button class="vd-step" data-fd="1" tabindex="-1">＋</button>`)}
+        ${vals.opp === 'pad' ? `<div class="vd-pad ${padOk() ? 'ok' : ''}" id="vdPad">${padOk() ? '🎮 コントローラー接続中：2Pがコントローラー、1Pがキーボードで操作します' : '🎮 コントローラーが見つかりません（つないでボタンを1回押してください）'}</div>` : ''}
+        <div class="td-btns"><button class="btn-s26" data-go="1" tabindex="-1">START</button><button class="btn-s26 sec" data-go="0" tabindex="-1">CANCEL</button></div>
+      </div>`;
+    };
+    draw(); document.body.appendChild(el);
+    const timer = setInterval(() => { const p = $('vdPad'); if (!p) return; const ok = padOk(); p.classList.toggle('ok', ok); p.textContent = ok ? '🎮 コントローラー接続中：2Pがコントローラー、1Pがキーボードで操作します' : '🎮 コントローラーが見つかりません（つないでボタンを1回押してください）'; }, 500);
+    const close = () => { clearInterval(timer); holdStop(); el.remove(); document.removeEventListener('keydown', onKey, true); };
+    const start = () => {
+      settings.vsOpp = vals.opp; settings.cpuLevel = vals.lv; vals.first = vsClampFirst(($('vdFirst') || {}).value || vals.first); settings.vsFirst = vals.first;
+      if (vals.opp === 'pad') settings.pad = true;
+      saveSettings(); close(); vsSeriesNew(); startGame('vs');
+    };
+    const change = (k, v) => { vals[k] = v; audio.uiMove(); draw(); };
+    const stepRow = d => {
+      const k = rowsList()[row];
+      if (k === 'opp') change('opp', vals.opp === 'cpu' ? 'pad' : 'cpu');
+      else if (k === 'lv') change('lv', Math.min(11, Math.max(1, vals.lv + d)));
+      else if (k === 'first') change('first', vsClampFirst(vals.first + d));
+    };
+    el.addEventListener('click', e => {
+      const o = e.target.closest('.vd-opt'); if (o) { const v = o.dataset.k === 'opp' ? o.dataset.v : +o.dataset.v; row = Math.max(0, rowsList().indexOf(o.dataset.k)); change(o.dataset.k, v); return; }
+      const f = e.target.closest('[data-fd]'); if (f) return;   // 長押し対応のため pointerdown 側で処理
+      const s = e.target.closest('.vd-step'); if (s) { row = rowsList().indexOf('lv'); stepRow(+s.dataset.d); return; }
+      const g = e.target.closest('[data-go]'); if (g) { audio.uiOk(); if (g.dataset.go === '1') start(); else close(); }
+    });
+    // 先取数の＋/−：押しっぱなしで連続変化
+    let holdT = 0, holdI = 0;
+    const holdStop = () => { clearTimeout(holdT); clearInterval(holdI); };
+    el.addEventListener('pointerdown', e => {
+      const f = e.target.closest('[data-fd]'); if (!f) return;
+      e.preventDefault(); holdStop(); row = rowsList().indexOf('first');
+      const d = +f.dataset.fd, step = () => { const inp = $('vdFirst'); if (inp) vals.first = vsClampFirst(inp.value); change('first', vsClampFirst(vals.first + d)); };
+      step(); holdT = setTimeout(() => { holdI = setInterval(step, 70); }, 380);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, holdStop));
+    el.addEventListener('input', e => { if (e.target.id === 'vdFirst') { const v = parseInt(e.target.value, 10); if (v > 99) e.target.value = 99; if (v >= 1) { vals.first = Math.min(99, v); const u = el.querySelector('.vd-unit'); if (u) u.textContent = vals.first === 1 ? '本勝負' : '本先取'; } } });
+    function onKey(e) {
+      const k = e.code;
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'NumpadEnter', 'Escape', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space'].includes(k)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.repeat && (k === 'Enter' || k === 'Space' || k === 'Escape')) return;
+      if (k === 'Escape') { audio.uiBack(); close(); return; }
+      if (k === 'Enter' || k === 'NumpadEnter' || k === 'Space') { audio.uiOk(); start(); return; }
+      const n = rowsList().length;
+      if (k === 'ArrowUp' || k === 'KeyW') { row = (row + n - 1) % n; audio.uiMove(); draw(); }
+      else if (k === 'ArrowDown' || k === 'KeyS') { row = (row + 1) % n; audio.uiMove(); draw(); }
+      else if (k === 'ArrowLeft' || k === 'KeyA') stepRow(-1);
+      else stepRow(1);
+    }
+    document.addEventListener('keydown', onKey, true);
+  }
+
+  /* ---- 2P（コントローラー）の操作 ---- */
+  const P2 = { prev: new Set(), dir: 0, das: 0, arr: 0, sd: 0, grace: 0, grav: 0, lock: 0, moves: 0, low: -99 };
+  function p2Actions() {
+    const A = new Set(), s = padRead(); if (!s) return A;
+    const m = padMapGet();
+    Object.keys(m).forEach(k => { if (s[k] && m[k]) A.add(m[k]); });
+    return A;
+  }
+  function p2Reset() {
+    P2.das = 0; P2.arr = 0; P2.sd = 0; P2.grace = 160; P2.grav = 0; P2.lock = 0; P2.moves = 0; P2.low = -99; P2.prev = p2Actions();
+  }
+  function p2Update(dt) {
+    const pc = cpu.currentPiece, B = cpu.board; if (!pc) return;
+    const A = p2Actions(), prevA = P2.prev, edge = a => A.has(a) && !prevA.has(a);
+    P2.prev = A;
+    const grounded = () => collide(B, pc, 0, 1);
+    if (pc.y > P2.low) { P2.low = pc.y; P2.moves = 0; }
+    const touch = () => { if (grounded() && P2.moves < 15) { P2.lock = 0; P2.moves++; } };
+    const mv = dx => { if (!collide(B, pc, dx, 0)) { pc.x += dx; cpu.lastRot = false; touch(); audio.move(); return true; } return false; };
+    if (edge('hold') && cpu.canHold) {
+      const old = cpu.hold; cpu.hold = pc.type; cpu.canHold = false;
+      let nt = old;
+      if (!nt) { nt = cpu.nextQueue.shift(); cpu.nextQueue.push(getNextFromBag(cpu.bag)); }
+      cpu.currentPiece = createPiece(nt); cpu.lastRot = false;
+      if (collide(B, cpu.currentPiece)) { endMatch(true); return; }
+      audio.hold(); p2Reset(); return;
+    }
+    if (edge('rotCW') && cpuRotate(B, pc, 1)) { cpu.lastRot = true; touch(); audio.rotate(cpuIsTSpin(B, pc, true)); }
+    if (edge('rotCCW') && cpuRotate(B, pc, -1)) { cpu.lastRot = true; touch(); audio.rotate(cpuIsTSpin(B, pc, true)); }
+    const dir = A.has('left') && !A.has('right') ? -1 : A.has('right') && !A.has('left') ? 1 : 0;
+    if (dir !== P2.dir) { P2.dir = dir; P2.das = 0; P2.arr = 0; if (dir) mv(dir); }
+    else if (dir) {
+      P2.das += dt;
+      if (P2.das >= settings.das) {
+        const iv = settings.arr;
+        if (iv <= 0) { while (mv(dir)); P2.arr = 0; }
+        else { P2.arr += dt; while (P2.arr >= iv) { P2.arr -= iv; if (!mv(dir)) { P2.arr = 0; break; } } }
+      }
+    }
+    if (P2.grace > 0) P2.grace -= dt;
+    if (A.has('softDrop') && P2.grace <= 0) {
+      const iv = settings.sdf;
+      if (iv <= 0) { while (!grounded()) { pc.y++; cpu.lastRot = false; } }
+      else { P2.sd += dt; while (P2.sd >= iv) { P2.sd -= iv; if (!grounded()) { pc.y++; cpu.lastRot = false; audio.softDrop(); } else { P2.sd = 0; break; } } }
+    } else P2.sd = 0;
+    if (edge('hardDrop')) {
+      let moved = 0; while (!grounded()) { pc.y++; moved++; }
+      if (moved) cpu.lastRot = false;
+      audio.hardDrop(); lockCpuPiece(); return;
+    }
+    if (!grounded()) {
+      const lv2 = Math.floor((cpu.lines || 0) / 10) + 1, gi = Math.max(16, 1000 * Math.pow(0.84, lv2 - 1));
+      P2.grav += dt;
+      while (P2.grav >= gi && !grounded()) { P2.grav -= gi; pc.y++; cpu.lastRot = false; }
+      P2.lock = 0;
+    } else {
+      P2.grav = 0; P2.lock += dt;
+      if (P2.lock >= 500) { audio.lock(); lockCpuPiece(); return; }
+    }
+  }
+
+  /* ===== 機種ごとのUI自動調整 ===== */
+  function devDetect() {
+    const mode = settings.devMode || 'auto';
+    const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && !(window.matchMedia && matchMedia('(pointer: fine)').matches));
+    const sh = Math.min(screen.width || innerWidth, screen.height || innerHeight);
+    let cls;
+    if (mode === 'pc' || mode === 'tablet' || mode === 'phone') cls = mode;
+    else cls = touch ? (sh < 600 ? 'phone' : 'tablet') : 'pc';
+    return { cls, touch, port: innerHeight > innerWidth, narrow: innerWidth < 720, short: innerHeight < 480 };
+  }
+  function devApply() {
+    const d = devDetect(), b = document.body;
+    ['pc', 'tablet', 'phone'].forEach(c => b.classList.toggle('dev-' + c, d.cls === c));
+    b.classList.toggle('dev-touch', d.touch || d.cls !== 'pc');
+    b.classList.toggle('orient-p', d.port); b.classList.toggle('orient-l', !d.port);
+    b.classList.toggle('dev-narrow', d.narrow); b.classList.toggle('dev-short', d.short);
+    document.documentElement.style.setProperty('--vh', innerHeight + 'px');
+    window.__dev = d;
+    if (typeof fitStage === 'function') fitStage();
+  }
+  // タッチ端末では初回だけ操作ボタンを自動でON
+  function devFirstRun() {
+    if (settings.devAutoDone) return;
+    const d = devDetect();
+    settings.devAutoDone = true;
+    if ((d.cls === 'phone' || d.cls === 'tablet') && d.touch && !settings.tablet) settings.tablet = true;
+    saveSettings();
+    if (typeof tpApply === 'function') tpApply();
+  }
+  window.devApply = devApply;
+  window.addEventListener('resize', devApply);
+  window.addEventListener('orientationchange', () => setTimeout(() => { devApply(); if (typeof tpApply === 'function') tpApply(); }, 250));
+  devApply(); devFirstRun();
+  // 設定変更で即時反映
+  window.devSettingsChanged = () => { devApply(); if (typeof tpApply === 'function') tpApply(); };
 
 
   /* =========================================================
